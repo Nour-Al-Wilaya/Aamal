@@ -252,7 +252,7 @@
             .nav-btn {
                 width: 100%;
             }
-.kabse {
+ .kabse {
 color : blue ;
 }
 .k {
@@ -419,7 +419,7 @@ color : blue ;
     <script>
         // كائن يحتوي على أعمال كل شهر هجري
         const hijriWorks = {
-          // شهر محرم
+            // شهر محرم
             1: {
                 name: "محرم",
                },            
@@ -611,13 +611,12 @@ color : blue ;
 
 
 
-
         // متغيرات حالة التطبيق
         let currentHijriDate = null;
         let achievements = JSON.parse(localStorage.getItem('noorAchievements')) || {};
         let lastNotificationDate = localStorage.getItem('lastNotificationDate');
 
-        // الحصول على التاريخ الهجري الحالي مع تنقيص 1 من اليوم
+        // الحصول على التاريخ الهجري الحالي
         function getCurrentHijriDate() {
             const now = new Date();
             
@@ -662,19 +661,17 @@ color : blue ;
                 ];
                 
                 let monthName = 'محرم';
-                let monthIndex = 0;
-                for (let i = 0; i < monthNames.length; i++) {
-                    if (hijriDateStr.includes(monthNames[i])) {
-                        monthName = monthNames[i];
-                        monthIndex = i + 1; // لأن الأشهر تبدأ من 1
+                for (const name of monthNames) {
+                    if (hijriDateStr.includes(name)) {
+                        monthName = name;
                         break;
                     }
                 }
                 
                 let hijriYear = '1445';
-                const monthIndexStr = hijriDateStr.indexOf(monthName);
-                if (monthIndexStr !== -1) {
-                    const afterMonth = hijriDateStr.substring(monthIndexStr + monthName.length);
+                const monthIndex = hijriDateStr.indexOf(monthName);
+                if (monthIndex !== -1) {
+                    const afterMonth = hijriDateStr.substring(monthIndex + monthName.length);
                     for (let i = 0; i < afterMonth.length; i++) {
                         if (arabicToLatin[afterMonth[i]] !== undefined) {
                             let arabicYear = '';
@@ -695,37 +692,8 @@ color : blue ;
                     }
                 }
                 
-              const weekdayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const weekdayNames = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 let weekday = weekdayNames[now.getDay()];
-                
-                // =============================================
-                // هنا التعديل: نطرح 1 من اليوم ونعالج تغيير الشهر
-                // =============================================
-                let adjustedDay = dayNumber - 1;
-                let adjustedMonthIndex = monthIndex;
-                let adjustedMonthName = monthName;
-                let adjustedYear = hijriYear;
-                
-                // إذا كان اليوم 0 أو أقل، نرجع إلى آخر يوم من الشهر السابق
-                if (adjustedDay < 1) {
-                    adjustedMonthIndex = monthIndex - 1;
-                    
-                    // إذا كان الشهر الأول (محرم)، نرجع إلى ذو الحجة من السنة السابقة
-                    if (adjustedMonthIndex < 1) {
-                        adjustedMonthIndex = 12;
-                        adjustedYear = (parseInt(hijriYear) - 1).toString();
-                    }
-                    
-                    adjustedMonthName = monthNames[adjustedMonthIndex - 1];
-                    
-                    // تحديد عدد أيام الشهر السابق (تقريبي)
-                    // معظم الأشهر الهجرية 30 يومًا، ذو الحجة 29 يومًا
-                    if (adjustedMonthIndex === 12) {
-                        adjustedDay = 29; // ذو الحجة
-                    } else {
-                        adjustedDay = 30; // باقي الأشهر
-                    }
-                }
                 
                 const gregorianFormatter = new Intl.DateTimeFormat('ar-SA', {
                     year: 'numeric',
@@ -736,9 +704,9 @@ let weekday = weekdayNames[now.getDay()];
                 
                 return {
                     hijri: {
-                        year: adjustedYear,
-                        month: adjustedMonthName,
-                        day: adjustedDay,
+                        year: hijriYear,
+                        month: monthName,
+                        day: dayNumber,
                         weekday: weekday
                     },
                     gregorian: gregorianDate
@@ -746,20 +714,11 @@ let weekday = weekdayNames[now.getDay()];
                 
             } catch (error) {
                 console.error('خطأ في قراءة التاريخ الهجري:', error);
-                const day = new Date().getDate();
-                let adjustedDay = day - 1;
-                let adjustedMonthName = 'محرم';
-                
-                if (adjustedDay < 1) {
-                    adjustedMonthName = 'ذو الحجة';
-                    adjustedDay = 29;
-                }
-                
                 return {
                     hijri: {
                         year: '1445',
-                        month: adjustedMonthName,
-                        day: adjustedDay,
+                        month: 'محرم',
+                        day: new Date().getDate(),
                         weekday: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date().getDay()]
                     },
                     gregorian: new Intl.DateTimeFormat('ar-SA').format(new Date())
